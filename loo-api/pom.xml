@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.loo</groupId>
+        <artifactId>loo-cloud</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>loo-api</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Loo Cloud API</name>
+    <description>服务接口定义父模块</description>
+
+    <modules>
+        <module>loo-api-auth</module>
+        <module>loo-api-user</module>
+        <module>loo-api-system</module>
+    </modules>
+</project>

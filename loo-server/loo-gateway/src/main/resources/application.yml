@@ -1,0 +1,106 @@
+server:
+  port: 8080
+  undertow:
+    threads:
+      io: 16
+      worker: 256
+    buffer-size: 1024
+    direct-buffers: true
+
+spring:
+  application:
+    name: loo-gateway
+  
+  # Redis配置（用于Sa-Token存储）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password:
+      database: 0
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+  
+  # Spring Cloud Gateway配置
+  cloud:
+    gateway:
+      # 路由配置
+      routes:
+        # 认证服务路由
+        - id: loo-auth-service
+          uri: lb://loo-auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+        
+        # 用户服务路由
+        - id: loo-user-service
+          uri: lb://loo-user-service
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=0
+        
+        # 系统服务路由
+        - id: loo-system-service
+          uri: lb://loo-system-service
+          predicates:
+            - Path=/api/system/**
+          filters:
+            - StripPrefix=0
+      
+      # 全局CORS配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+      
+      # 全局默认过滤器
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      
+      # 发现定位器配置
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+# Sa-Token配置
+sa-token:
+  # Token名称（同时也是cookie名称）
+  token-name: Authorization
+  # Token有效期（单位：秒），默认30天，-1代表永不过期
+  timeout: 86400
+  # Token临时有效期（指定时间内无操作就视为token过期）（单位：秒），默认-1代表不限制
+  activity-timeout: -1
+  # 是否允许同一账号并发登录（为true时允许一起登录，为false时新登录挤掉旧登录）
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个token（为true时所有登录共用一个token，为false时每次登录新建一个token）
+  is-share: false
+  # Token风格
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: false
+  # 是否从cookie中读取token
+  is-read-cookie: false
+  # 是否从header中读取token
+  is-read-header: true
+  # Token前缀
+  token-prefix: Bearer
+
+# 日志配置
+logging:
+  level:
+    com.loo.gateway: debug
+    org.springframework.cloud.gateway: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
